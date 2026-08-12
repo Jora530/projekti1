@@ -2,6 +2,9 @@
    GREEN OLIVE -- Interactive JavaScript
    ============================================ */
 
+const SUPABASE_URL = 'https://wsbnjeliwuvokslcnxlq.supabase.co/rest/v1';
+const SUPABASE_KEY = 'sb_publishable_dIXiV6WSUnPh3ETVSgfg8w_pBW5DyYQ';
+
 document.addEventListener('DOMContentLoaded', () => {
     initNavbar();
     initMobileMenu();
@@ -13,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroShapes();
     initGame();
     initServiceCards();
+    initStartupForm();
 });
 
 /* --- Sticky Navbar Shadow --- */
@@ -374,4 +378,113 @@ function initGame() {
 
         area.appendChild(el);
     }
+}
+
+/* --- Startup Lab Form --- */
+function initStartupForm() {
+    const form = document.getElementById('startupForm');
+    const feedback = document.getElementById('startupFeedback');
+    if (!form || !feedback) return;
+
+    // Stage options — clickable cards
+    const stageOptions = document.getElementById('stageOptions');
+    const stageInput = document.getElementById('s-stage');
+    const stageExplanation = document.getElementById('stageExplanation');
+    const stageInfo = {
+        idea: '💡 <strong>Just an idea:</strong> You\'re in the perfect spot! We\'ll help you validate your idea, research the market, and figure out if people actually want what you\'re building — before you spend a cent.',
+        building: '🛠️ <strong>Building the product:</strong> Great progress! We\'ll guide you on building an MVP, finding early testers, setting up your tech stack, and avoiding the mistakes most first-time founders make.',
+        launched: '🚀 <strong>Already launched:</strong> You\'ve shipped — now let\'s grow. We\'ll help you with user acquisition, retention strategies, pricing optimization, and preparing for your first funding round.',
+        scaling: '📈 <strong>Scaling up:</strong> Time to go big. We\'ll connect you with growth frameworks, team-building strategies, operational systems, and investor networks to take you to the next level.'
+    };
+
+    if (stageOptions && stageInput && stageExplanation) {
+        stageOptions.addEventListener('click', (e) => {
+            const option = e.target.closest('.stage-option');
+            if (!option) return;
+
+            const val = option.dataset.value;
+
+            // Toggle: if already selected, deselect
+            if (option.classList.contains('selected')) {
+                option.classList.remove('selected');
+                stageInput.value = '';
+                stageExplanation.classList.remove('visible');
+                return;
+            }
+
+            // Select this one, deselect others
+            stageOptions.querySelectorAll('.stage-option').forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            stageInput.value = val;
+            stageExplanation.innerHTML = stageInfo[val];
+            stageExplanation.classList.add('visible');
+        });
+    }
+
+    // Benefit cards — click to expand
+    const benefitCards = form.closest('.startup-grid').querySelectorAll('.startup-benefit-card');
+    benefitCards.forEach(card => {
+        card.addEventListener('click', () => {
+            card.classList.toggle('expanded');
+        });
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const name = form.name.value.trim();
+        const email = form.email.value.trim();
+        const idea = form.idea.value.trim();
+        const stage = form.stage.value;
+
+        if (!name || !email || !stage) {
+            showFeedback(feedback, 'Please fill in all required fields.', 'error');
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showFeedback(feedback, 'Please enter a valid email address.', 'error');
+            return;
+        }
+
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+        btn.textContent = 'Joining...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(SUPABASE_URL + '/startup_lab', {
+                method: 'POST',
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=minimal'
+                },
+                body: JSON.stringify({ name, email, idea: idea || null, stage })
+            });
+
+            if (!res.ok) {
+                const err = await res.text();
+                throw new Error(err);
+            }
+
+            showFeedback(feedback,
+                '🎉 Welcome aboard, ' + name.split(' ')[0] + '! Check your inbox — we\'ve sent your Startup Lab starter kit.',
+                'success');
+            form.reset();
+            stageOptions.querySelectorAll('.stage-option').forEach(o => o.classList.remove('selected'));
+            stageExplanation.classList.remove('visible');
+        } catch (err) {
+            showFeedback(feedback, 'Something went wrong. Please try again later.', 'error');
+            console.error('Supabase error:', err);
+        }
+
+        btn.textContent = originalText;
+        btn.disabled = false;
+
+        setTimeout(() => {
+            feedback.style.display = 'none';
+        }, 6000);
+    });
 }

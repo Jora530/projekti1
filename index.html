@@ -17,7 +17,8 @@
                 <li><a href="#services">Services</a></li>
                 <li><a href="#game">🎮 Play</a></li>
                 <li><a href="#team">Team</a></li>
-                <li><a href="#contact">Contact</a></li>
+                <li><a href="#startup">🚀 Startup Lab</a></li>
+                <li><a href="admin.html">🔑 Admin</a></li>
             </ul>
             <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
                 <span></span><span></span><span></span>
@@ -35,7 +36,7 @@
             <h1 class="hero-title">We Build<br><span class="hero-accent">What Matters</span></h1>
             <p class="hero-subtitle">Green Olive — your trusted partner for growth, strategy, and execution.</p>
             <div class="hero-buttons">
-                <a href="#contact" class="btn btn-primary">Get Started</a>
+                <a href="#startup" class="btn btn-primary">Get Started</a>
                 <a href="#services" class="btn btn-outline">Our Services</a>
             </div>
             <div class="hero-stats">
@@ -223,56 +224,91 @@
         </div>
     </section>
 
-    <!-- CONTACT -->
-    <section class="section contact" id="contact">
-        <div class="section-photo" style="background-image: url('contact-bg.jpg')"></div>
+    <!-- STARTUP LAB -->
+    <section class="section startup-lab" id="startup">
+        <div class="section-photo" style="background-image: url('startup-bg.jpg')"></div>
         <div class="container">
-            <h2 class="section-title fade-in">Get in Touch</h2>
-            <p class="section-subtitle fade-in">Ready to start? Let's talk about your goals.</p>
-            <div class="contact-grid fade-in">
-                <div class="contact-info">
-                    <div class="contact-item">
-                        <span class="contact-icon">📍</span>
+            <h2 class="section-title fade-in">🚀 Startup Lab</h2>
+            <p class="section-subtitle fade-in">Have a startup idea? Join our community and learn how to build it from the ground up.</p>
+            <div class="startup-grid fade-in">
+                <div class="startup-benefits">
+                    <h3>What You'll Learn</h3>
+                    <div class="startup-benefit-card" data-benefit="idea">
+                        <span class="startup-benefit-icon">💡</span>
                         <div>
-                            <strong>Address</strong>
-                            <p>Rruga e Dibrës 123, Tirana, Albania</p>
+                            <strong>Idea Validation</strong>
+                            <p>Test your idea before you build. Learn how to find product-market fit.</p>
+                            <div class="benefit-detail">Talk to real customers, run surveys, and test demand before writing a single line of code. Most startups fail because they build something nobody wants — we make sure you don't.</div>
                         </div>
                     </div>
-                    <div class="contact-item">
-                        <span class="contact-icon">📧</span>
+                    <div class="startup-benefit-card" data-benefit="planning">
+                        <span class="startup-benefit-icon">📋</span>
                         <div>
-                            <strong>Email</strong>
-                            <p>info@projekti1.com</p>
+                            <strong>Business Planning</strong>
+                            <p>Write a lean business plan, define your value proposition, and set milestones.</p>
+                            <div class="benefit-detail">A clear plan attracts investors and keeps your team focused. We'll help you map out your business model, revenue streams, and 90-day action plan so you always know the next step.</div>
                         </div>
                     </div>
-                    <div class="contact-item">
-                        <span class="contact-icon">📞</span>
+                    <div class="startup-benefit-card" data-benefit="funding">
+                        <span class="startup-benefit-icon">💰</span>
                         <div>
-                            <strong>Phone</strong>
-                            <p>+355 69 123 4567</p>
+                            <strong>Funding & Growth</strong>
+                            <p>Understand bootstrapping, investors, grants, and how to scale sustainably.</p>
+                            <div class="benefit-detail">Whether you bootstrap or raise capital, we'll show you the pros and cons of each path. Learn how to pitch, what investors look for, and how to scale without burning out.</div>
+                        </div>
+                    </div>
+                    <div class="startup-benefit-card" data-benefit="market">
+                        <span class="startup-benefit-icon">🌐</span>
+                        <div>
+                            <strong>Go-to-Market</strong>
+                            <p>Craft your launch strategy, build an audience, and get your first customers.</p>
+                            <div class="benefit-detail">Your product is nothing without customers. We'll help you find early adopters, build a waitlist, run low-cost marketing experiments, and get those crucial first 100 users.</div>
                         </div>
                     </div>
                 </div>
-                <form class="contact-form" id="contactForm">
-                    <div class="form-group">
-                        <label for="name">Full Name</label>
-                        <input type="text" id="name" name="name" placeholder="Your name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input type="email" id="email" name="email" placeholder="you@example.com" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="company">Company</label>
-                        <input type="text" id="company" name="company" placeholder="Your company (optional)">
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Message</label>
-                        <textarea id="message" name="message" rows="5" placeholder="Tell us about your project..." required></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Send Message</button>
-                    <div class="form-feedback" id="formFeedback"></div>
-                </form>
+                <div class="startup-form-wrap">
+                    <h3>Join the Startup Lab</h3>
+                    <p>Fill in your details and we'll send you everything you need to get started.</p>
+                    <form class="startup-form" id="startupForm">
+                        <div class="form-group">
+                            <label for="s-name">Full Name</label>
+                            <input type="text" id="s-name" name="name" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="s-email">Email</label>
+                            <input type="email" id="s-email" name="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="s-idea">Your Startup Idea (optional)</label>
+                            <input type="text" id="s-idea" name="idea" placeholder="Briefly describe your idea...">
+                        </div>
+                        <div class="form-group">
+                            <label>Where are you at?</label>
+                            <div class="stage-options" id="stageOptions">
+                                <div class="stage-option" data-value="idea">
+                                    <span class="stage-option-emoji">💡</span>
+                                    <span>Just an idea</span>
+                                </div>
+                                <div class="stage-option" data-value="building">
+                                    <span class="stage-option-emoji">🛠️</span>
+                                    <span>Building the product</span>
+                                </div>
+                                <div class="stage-option" data-value="launched">
+                                    <span class="stage-option-emoji">🚀</span>
+                                    <span>Already launched</span>
+                                </div>
+                                <div class="stage-option" data-value="scaling">
+                                    <span class="stage-option-emoji">📈</span>
+                                    <span>Scaling up</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="s-stage" name="stage" value="">
+                            <div class="stage-explanation" id="stageExplanation"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-large">Join the Lab 🚀</button>
+                        <div class="form-feedback" id="startupFeedback"></div>
+                    </form>
+                </div>
             </div>
         </div>
     </section>
@@ -290,8 +326,8 @@
                     <ul>
                         <li><a href="#about">About</a></li>
                         <li><a href="#services">Services</a></li>
+                        <li><a href="#startup">Startup Lab</a></li>
                         <li><a href="#team">Team</a></li>
-                        <li><a href="#contact">Contact</a></li>
                     </ul>
                 </div>
                 <div class="footer-links">
@@ -308,7 +344,7 @@
                     <ul>
                         <li><a href="#">Privacy Policy</a></li>
                         <li><a href="#">Terms of Service</a></li>
-                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="admin.html">🔑 Admin</a></li>
                     </ul>
                 </div>
             </div>
