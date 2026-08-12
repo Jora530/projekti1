@@ -33,7 +33,7 @@
         <div class="hero-overlay"></div>
         <div class="hero-shapes" id="heroShapes"></div>
         <div class="hero-content">
-            <h1 class="hero-title">We Build<br><span class="hero-accent">What Matters</span></h1>
+            <h1 class="hero-title">Start a New Business<br><span class="hero-accent">With Our Help</span></h1>
             <p class="hero-subtitle">Green Olive — your trusted partner for growth, strategy, and execution.</p>
             <div class="hero-buttons">
                 <a href="#startup" class="btn btn-primary">Get Started</a>
@@ -171,15 +171,22 @@
     <section class="section game-section" id="game">
         <div class="section-photo" style="background-image: url('game-bg.jpg')"></div>
         <div class="container">
-            <h2 class="section-title fade-in">Catch the Olives 🫒</h2>
-            <p class="section-subtitle fade-in">Click the falling olives before they hit the ground. How many can you catch?</p>
+            <h2 class="section-title fade-in">🫒 Olive Drop</h2>
+            <p class="section-subtitle fade-in">Catch the white olives, dodge the bombs. Pick your level and GO!</p>
             <div class="game-wrapper fade-in">
                 <div class="game-hud">
                     <div class="game-stat">
                         <span class="game-label">Score</span>
                         <span class="game-value" id="gameScore">0</span>
                     </div>
-                    <button class="btn btn-primary" id="gameStart">Start Game</button>
+                    <div class="game-stat">
+                        <span class="game-label">Level</span>
+                        <span class="game-value" id="gameLevel">-</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="game-label">Lives</span>
+                        <span class="game-value" id="gameLives">❤️❤️❤️</span>
+                    </div>
                     <div class="game-stat">
                         <span class="game-label">Best</span>
                         <span class="game-value" id="gameBest">0</span>
@@ -188,9 +195,17 @@
                 <div class="game-area" id="gameArea">
                     <div class="game-area-bg"></div>
                     <div class="game-overlay" id="gameOverlay">
-                        <span class="game-overlay-text">Click Start to play!</span>
+                        <div class="game-menu" id="gameMenu">
+                            <h3>Select Difficulty</h3>
+                            <div class="game-difficulty-btns">
+                                <button class="game-diff-btn" data-diff="easy">🌿 Easy</button>
+                                <button class="game-diff-btn" data-diff="medium">⚡ Medium</button>
+                                <button class="game-diff-btn" data-diff="hard">🔥 Hard</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <button class="btn btn-primary" id="gameStart" style="display:none;">Start Game</button>
             </div>
         </div>
     </section>

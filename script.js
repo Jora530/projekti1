@@ -261,122 +261,199 @@ function initServiceCards() {
     });
 }
 
-/* --- Catch the Olive Game --- */
+/* --- Olive Drop Game v3 --- */
 function initGame() {
     const area = document.getElementById('gameArea');
     const overlay = document.getElementById('gameOverlay');
-    const startBtn = document.getElementById('gameStart');
+    const menu = document.getElementById('gameMenu');
     const scoreEl = document.getElementById('gameScore');
     const bestEl = document.getElementById('gameBest');
-    if (!area || !startBtn) return;
+    const livesEl = document.getElementById('gameLives');
+    const levelEl = document.getElementById('gameLevel');
+    if (!area || !menu) return;
 
-    let score = 0;
-    let best = parseInt(localStorage.getItem('greenOliveBest') || '0');
-    let playing = false;
-    let spawnTimer = null;
-    let olives = [];
-    let combo = 0;
-
+    let score = 0, lives = 3, combo = 0, playing = false, spawnTimer = null, waveTimer = null;
+    let items = [], difficulty = 'easy', spawnMs = 900, bombRate = 0.1, elapsed = 0;
+    let level = 1, levelScores = [];
+    const best = parseInt(localStorage.getItem('oliveDropBest') || '0');
     bestEl.textContent = best;
 
-    startBtn.addEventListener('click', () => {
-        if (playing) {
-            stopGame();
-        } else {
-            startGame();
+    const diffs = {
+        easy:   { spawn: 900, bomb: 0.10, lives: 5, label: 'Easy',   emoji: '🌿' },
+        medium: { spawn: 650, bomb: 0.18, lives: 3, label: 'Medium', emoji: '⚡' },
+        hard:   { spawn: 400, bomb: 0.28, lives: 2, label: 'Hard',   emoji: '🔥' }
+    };
+
+    // Difficulty selection
+    menu.querySelectorAll('.game-diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            difficulty = btn.dataset.diff;
+            menu.querySelectorAll('.game-diff-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            setTimeout(() => startGame(), 200);
+        });
+    });
+
+    area.addEventListener('click', (e) => {
+        if (!playing || e.target.closest('.game-menu')) return;
+        // Miss click — small penalty
+        if (!e.target.closest('.game-olive') && !e.target.closest('.game-bomb') && !e.target.closest('.game-overlay')) {
+            combo = 0;
         }
     });
 
     function startGame() {
-        score = 0;
-        combo = 0;
-        playing = true;
+        const cfg = diffs[difficulty];
+        score = 0; lives = cfg.lives; combo = 0; level = 1; elapsed = 0;
+        spawnMs = cfg.spawn; bombRate = cfg.bomb; playing = true;
+        levelScores = [];
         scoreEl.textContent = '0';
-        scoreEl.classList.remove('pop');
+        livesEl.textContent = '❤️'.repeat(lives);
+        levelEl.textContent = cfg.emoji + ' ' + cfg.label;
         overlay.classList.add('hidden');
         area.classList.add('active');
-        startBtn.textContent = 'Stop';
-        spawnOlive();
-        spawnTimer = setInterval(spawnOlive, 900);
+        area.style.background = '#0f1419';
+        spawnItem();
+        spawnTimer = setInterval(() => { spawnItem(); elapsed += spawnMs / 1000; }, spawnMs);
+        // Waves every 20s
+        waveTimer = setInterval(() => {
+            level++;
+            spawnMs = Math.max(200, spawnMs - 60);
+            bombRate = Math.min(0.5, bombRate + 0.04);
+            levelScores.push(score);
+            clearInterval(spawnTimer);
+            spawnTimer = setInterval(() => { spawnItem(); }, spawnMs);
+            levelEl.textContent = diffs[difficulty].emoji + ' Wave ' + level;
+            showWaveNotice();
+        }, 20000);
     }
 
     function stopGame() {
-        playing = false;
-        clearInterval(spawnTimer);
-        area.classList.remove('active');
+        playing = false; clearInterval(spawnTimer); clearInterval(waveTimer);
+        area.classList.remove('active'); area.style.background = '';
         overlay.classList.remove('hidden');
-        overlay.querySelector('.game-overlay-text').textContent =
-            'Game Over! Score: ' + score + (score >= best && score > 0 ? ' 🏆 New Best!' : '') + ' — Click Start to play again';
-        startBtn.textContent = 'Start Game';
-        if (score > best) {
-            best = score;
-            bestEl.textContent = best;
-            bestEl.classList.add('pop');
-            setTimeout(() => bestEl.classList.remove('pop'), 400);
-            localStorage.setItem('greenOliveBest', best);
-        }
-        // Clean up remaining olives
-        olives.forEach(o => o.el.remove());
-        olives = [];
+        menu.style.display = 'flex';
+        menu.querySelector('h3').textContent = 'Game Over!';
+        menu.querySelector('.game-difficulty-btns').innerHTML =
+            '<div style="color:rgba(255,255,255,0.8);font-size:1.2rem;margin-bottom:12px;">Score: <strong style="color:#5a7818;font-size:1.8rem;">' + score + '</strong> — Wave ' + level + '</div>' +
+            '<div class="game-difficulty-btns">' +
+            '<button class="game-diff-btn" data-diff="easy">🌿 Easy</button>' +
+            '<button class="game-diff-btn" data-diff="medium">⚡ Medium</button>' +
+            '<button class="game-diff-btn" data-diff="hard">🔥 Hard</button>' +
+            '</div>';
+        // Re-bind
+        menu.querySelectorAll('.game-diff-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                difficulty = btn.dataset.diff;
+                menu.style.display = 'none';
+                setTimeout(() => startGame(), 200);
+            });
+        });
+        if (score > best) { localStorage.setItem('oliveDropBest', score); bestEl.textContent = score; bestEl.classList.add('pop'); }
+        menu.querySelectorAll('.game-diff-btn').forEach(b => b.classList.remove('selected'));
+        items.forEach(i => i.el.remove()); items = [];
     }
 
-    function spawnOlive() {
+    function spawnItem() {
         if (!playing) return;
+        const isBomb = Math.random() < bombRate;
         const el = document.createElement('div');
-        el.className = 'game-olive';
-        el.textContent = '🫒';
-        const left = Math.random() * (area.clientWidth - 50);
-        const size = 1.4 + Math.random() * 1.6;
-        const duration = 2 + Math.random() * 2;
+        const left = 10 + Math.random() * (area.clientWidth - 70);
+        const size = 1.6 + Math.random() * 2;
+        const speed = Math.max(1, 4 - (spawnMs / 400));
+
+        if (isBomb) {
+            el.className = 'game-bomb';
+            el.textContent = '💣';
+        } else {
+            el.className = 'game-olive';
+            const types = ['🫒', '🫒', '🫒', '🫒', '🫒', '✨', '⭐'];
+            el.textContent = types[Math.floor(Math.random() * types.length)];
+        }
         el.style.left = left + 'px';
         el.style.fontSize = size + 'rem';
-        el.style.animationDuration = duration + 's';
-        const olive = { el, caught: false };
-        olives.push(olive);
+        el.style.animationDuration = speed + 's';
+        const wobble = (Math.random() - 0.5) * 80;
+        el.style.setProperty('--wobble', wobble + 'px');
+
+        const item = { el, isBomb, caught: false, pts: 0 };
+        if (!isBomb) {
+            const t = item.el.textContent;
+            item.pts = t === '⭐' ? 8 : t === '✨' ? 5 : 2;
+        }
+        items.push(item);
 
         el.addEventListener('click', (e) => {
-            if (olive.caught) return;
-            olive.caught = true;
-            e.stopPropagation();
-            combo++;
-            const points = combo >= 5 ? 3 : combo >= 3 ? 2 : 1;
-            score += points;
-            scoreEl.textContent = score;
-            scoreEl.classList.remove('pop');
-            void scoreEl.offsetWidth;
-            scoreEl.classList.add('pop');
-            el.classList.add('caught');
+            if (item.caught || !playing) return;
+            item.caught = true; e.stopPropagation();
 
-            // Combo text
-            if (combo >= 3) {
-                const comboEl = document.createElement('div');
-                comboEl.className = 'game-combo';
-                comboEl.textContent = combo >= 5 ? '🔥 ' + combo + 'x!' : '+' + points;
-                comboEl.style.left = left + 'px';
-                comboEl.style.top = (el.offsetTop || 100) + 'px';
-                area.appendChild(comboEl);
-                setTimeout(() => comboEl.remove(), 1000);
+            if (item.isBomb) {
+                lives--; combo = 0;
+                livesEl.textContent = '❤️'.repeat(Math.max(0, lives));
+                el.classList.add('bomb-hit');
+                spawnParticles(el.offsetLeft + 20, el.offsetTop, '💥💥💥', 8, '#ff3333');
+                shakeArea();
+                if (lives <= 0) { stopGame(); return; }
+            } else {
+                combo++;
+                const mult = combo >= 15 ? 5 : combo >= 10 ? 3 : combo >= 5 ? 2 : 1;
+                score += item.pts * mult;
+                scoreEl.textContent = score;
+                scoreEl.classList.remove('pop'); void scoreEl.offsetWidth; scoreEl.classList.add('pop');
+                el.classList.add('caught');
+                spawnParticles(el.offsetLeft + 20, el.offsetTop, '🫒', 5, '#5a7818');
+                if (combo >= 5) showFloater(el, (combo >= 15 ? '🔥' : '') + combo + 'x +' + (item.pts * mult));
             }
-
-            setTimeout(() => {
-                el.remove();
-                olives = olives.filter(o => o !== olive);
-            }, 300);
+            setTimeout(() => { el.remove(); items = items.filter(i => i !== item); }, 200);
         });
 
-        // Missed
         el.addEventListener('animationend', () => {
-            if (!olive.caught) {
-                combo = 0;
-                el.classList.add('missed');
-                setTimeout(() => {
-                    el.remove();
-                    olives = olives.filter(o => o !== olive);
-                }, 400);
+            if (!item.caught && playing) {
+                if (!item.isBomb) { combo = 0; }
+                el.remove(); items = items.filter(i => i !== item);
             }
         });
 
         area.appendChild(el);
+    }
+
+    function spawnParticles(x, y, emojis, count, color) {
+        const arr = [...emojis];
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.className = 'game-particle';
+            p.textContent = arr[i % arr.length];
+            p.style.left = x + 'px'; p.style.top = y + 'px';
+            p.style.color = i % 3 === 0 ? color : 'transparent';
+            p.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+            p.style.setProperty('--px', ((Math.random() - 0.5) * 140) + 'px');
+            p.style.setProperty('--py', ((Math.random() - 0.5) * 140 - 50) + 'px');
+            area.appendChild(p);
+            setTimeout(() => p.remove(), 700);
+        }
+    }
+
+    function showFloater(el, text) {
+        const f = document.createElement('div');
+        f.className = 'game-floater';
+        f.textContent = text;
+        f.style.left = el.style.left;
+        f.style.top = '40%';
+        area.appendChild(f);
+        setTimeout(() => f.remove(), 900);
+    }
+
+    function shakeArea() {
+        area.classList.add('shake');
+        setTimeout(() => area.classList.remove('shake'), 400);
+    }
+
+    function showWaveNotice() {
+        const n = document.createElement('div');
+        n.className = 'game-wave-notice';
+        n.innerHTML = '🌊 <strong>Wave ' + level + '</strong>';
+        area.appendChild(n);
+        setTimeout(() => n.remove(), 1500);
     }
 }
 
